@@ -22,8 +22,11 @@ class AndroidTvInputsDataSource(private val context: Context, private val apps: 
     override fun query(): List<TvInputModel> {
         val manager = manager ?: return emptyList()
         return manager.tvInputList.map { info ->
-            val label = info.loadCustomLabel(context)?.takeIf { it.isNotBlank() } ?: info.loadLabel(context)
-            TvInputModel(info.id, label.toString(), info.type == TvInputInfo.TYPE_HDMI, info.isHidden(context), manager.getInputState(info.id))
+            val custom = info.loadCustomLabel(context)?.takeIf { it.isNotBlank() }
+            TvInputModel(
+                info.id, (custom ?: info.loadLabel(context)).toString(), info.type == TvInputInfo.TYPE_HDMI,
+                info.isHidden(context), manager.getInputState(info.id), info.parentId, renamed = custom != null,
+            )
         }
     }
 

@@ -30,6 +30,25 @@ class TvInputSourceRepositoryTest {
     }
 
     @Test
+    fun `a console on a port is one source, named after the console unless the port was renamed`() = runTest {
+        val port = TvInputModel("hdmi/HW4", "HDMI", hdmi = true, hidden = false, state = 1)
+        val ps5 = TvInputModel("hdmi/HDMI1", "PlayStation 5", hdmi = true, hidden = false, state = TvInputModel.CONNECTED, parent = "hdmi/HW4")
+        val named = TvInputSourceRepository(Inputs(listOf(port, ps5))).observeSources().first()
+        assertEquals(listOf(Source("hdmi/HW4", "PlayStation 5", lit = true)), named)
+
+        val renamed = port.copy(label = "Salon", renamed = true)
+        val kept = TvInputSourceRepository(Inputs(listOf(ps5, renamed))).observeSources().first()
+        assertEquals(listOf(Source("hdmi/HW4", "Salon", lit = true)), kept)
+    }
+
+    @Test
+    fun `a console whose port is not listed stands on its own`() = runTest {
+        val ps5 = TvInputModel("hdmi/HDMI1", "PlayStation 5", hdmi = true, hidden = false, state = 1, parent = "hdmi/HW9")
+        val sources = TvInputSourceRepository(Inputs(listOf(ps5))).observeSources().first()
+        assertEquals(listOf(Source("hdmi/HDMI1", "PlayStation 5", lit = false)), sources)
+    }
+
+    @Test
     fun `opening a source plays its input`() = runTest {
         val inputs = Inputs(listOf(hdmi1))
         TvInputSourceRepository(inputs).open("hdmi/HW4")
