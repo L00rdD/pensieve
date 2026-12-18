@@ -5,6 +5,7 @@ import android.view.KeyEvent
 import android.view.accessibility.AccessibilityEvent
 import com.l0rdd.pensieve.PensieveApplication
 import com.l0rdd.pensieve.dependency_injector.injectHeartbeats
+import com.l0rdd.pensieve.dependency_injector.injectOrders
 import com.l0rdd.pensieve.dependency_injector.injectSettingsKey
 import com.l0rdd.pensieve.domain.entities.system.SystemScreen
 import com.l0rdd.pensieve.domain.usecases.system.OpenSystemScreen
@@ -25,6 +26,8 @@ import kotlinx.coroutines.launch
  *
  * It also keeps the hub's heartbeat: on or asleep, and the app whose window came in front. The hub
  * knows the projector is on without a look over adb, and at once rather than at its next look.
+ * And it takes the hub's orders, the keys, apps and taps it can do itself as an accessibility
+ * service, so the remote works with adb off; each beat turns network debugging back on besides.
  *
  * Still named after the key it was born for: renamed, the component would no longer be the one
  * enabled in the projector's settings, and the service would stay off until enabled again by hand.
@@ -37,8 +40,9 @@ class SettingsKeyService : AccessibilityService() {
     override fun onServiceConnected() {
         val app = (application as PensieveApplication).scope
         openSystemScreen = injectSettingsKey(app)
-        if (::heartbeats.isInitialized) return  // bound again: the beats already run
+        if (::heartbeats.isInitialized) return  // bound again: the beats and the orders already run
         heartbeats = injectHeartbeats(app, scope).also { it.start() }
+        injectOrders(app, scope, this).start()
     }
 
     override fun onKeyEvent(event: KeyEvent): Boolean {

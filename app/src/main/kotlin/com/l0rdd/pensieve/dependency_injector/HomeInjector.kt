@@ -1,5 +1,6 @@
 package com.l0rdd.pensieve.dependency_injector
 
+import android.accessibilityservice.AccessibilityService
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -16,7 +17,14 @@ import com.l0rdd.pensieve.domain.usecases.house.ToggleScreen
 import com.l0rdd.pensieve.domain.usecases.house.CommandScreen
 import com.l0rdd.pensieve.domain.usecases.look.ChangeLook
 import com.l0rdd.pensieve.domain.usecases.look.ObserveLook
+import com.l0rdd.pensieve.data.datasources.AndroidAudioDataSource
+import com.l0rdd.pensieve.data.datasources.PackageManagerAppsDataSource
+import com.l0rdd.pensieve.data.datasources.ServiceAccessibilityActionsDataSource
+import com.l0rdd.pensieve.data.repositories.projector.AccessibilityRemoteRepository
+import com.l0rdd.pensieve.domain.usecases.projector.KeepDebuggingOn
+import com.l0rdd.pensieve.domain.usecases.projector.ObserveOrders
 import com.l0rdd.pensieve.domain.usecases.projector.ObserveWakefulness
+import com.l0rdd.pensieve.domain.usecases.projector.PerformOrder
 import com.l0rdd.pensieve.domain.usecases.projector.SendHeartbeat
 import com.l0rdd.pensieve.domain.usecases.resume.LoadArtwork
 import com.l0rdd.pensieve.domain.usecases.resume.ObserveResume
@@ -28,6 +36,7 @@ import com.l0rdd.pensieve.presentation.state.home.HomeEvent
 import com.l0rdd.pensieve.presentation.state.home.HomeUseCases
 import com.l0rdd.pensieve.presentation.state.home.HomeViewModel
 import com.l0rdd.pensieve.presentation.state.heartbeat.Heartbeats
+import com.l0rdd.pensieve.presentation.state.heartbeat.Orders
 import com.l0rdd.pensieve.presentation.state.panel.QuickPanelViewModel
 import com.l0rdd.pensieve.presentation.strategies.HomeViewStrategyFactory
 import com.l0rdd.pensieve.presentation.strategies.HomeViewTools
@@ -72,7 +81,15 @@ fun injectSettingsKey(scope: AppScope): OpenSystemScreen = OpenSystemScreen(scop
 
 /** Builds the heartbeat the service keeps for the hub, on the service's [coroutineScope]. */
 fun injectHeartbeats(scope: AppScope, coroutineScope: CoroutineScope): Heartbeats =
-    Heartbeats(coroutineScope, ObserveWakefulness(scope.wakefulness), SendHeartbeat(scope.projector))
+    Heartbeats(coroutineScope, ObserveWakefulness(scope.wakefulness), SendHeartbeat(scope.projector), KeepDebuggingOn(scope.debugging))
+
+/** Builds the taker of the hub's orders, on the service's [coroutineScope]: the remote is played through [service]. */
+fun injectOrders(scope: AppScope, coroutineScope: CoroutineScope, service: AccessibilityService): Orders {
+    val remote = AccessibilityRemoteRepository(
+        ServiceAccessibilityActionsDataSource(service), AndroidAudioDataSource(service), PackageManagerAppsDataSource(service.applicationContext),
+    )
+    return Orders(coroutineScope, ObserveOrders(scope.orders), PerformOrder(remote, scope.system))
+}
 
 /** Builds the quick panel's view model on the app scope. */
 fun injectQuickPanel(scope: AppScope): ViewModelProvider.Factory = object : ViewModelProvider.Factory {

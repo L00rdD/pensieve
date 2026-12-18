@@ -2,6 +2,7 @@ package com.l0rdd.pensieve.dependency_injector
 
 import android.content.Context
 import com.l0rdd.pensieve.BuildConfig
+import com.l0rdd.pensieve.data.datasources.AndroidGlobalSettingsDataSource
 import com.l0rdd.pensieve.data.datasources.AndroidScreenEventsDataSource
 import com.l0rdd.pensieve.data.datasources.AndroidSystemSettingsDataSource
 import com.l0rdd.pensieve.data.datasources.AndroidTvInputsDataSource
@@ -13,12 +14,15 @@ import com.l0rdd.pensieve.data.datasources.UrlConnectionHttpDataSource
 import com.l0rdd.pensieve.data.mappers.FeedResumeMapper
 import com.l0rdd.pensieve.data.mappers.HubStatusMapper
 import com.l0rdd.pensieve.data.mappers.InstalledAppMapper
+import com.l0rdd.pensieve.data.mappers.OrderMapper
 import com.l0rdd.pensieve.data.repositories.apps.PackageManagerAppRepository
 import com.l0rdd.pensieve.data.repositories.apps.PreferencesShelfRepository
 import com.l0rdd.pensieve.data.repositories.house.HubHouseRepository
 import com.l0rdd.pensieve.data.repositories.look.PreferencesLookRepository
+import com.l0rdd.pensieve.data.repositories.projector.HubOrderRepository
 import com.l0rdd.pensieve.data.repositories.projector.HubProjectorRepository
 import com.l0rdd.pensieve.data.repositories.projector.ScreenEventsWakefulnessRepository
+import com.l0rdd.pensieve.data.repositories.projector.SettingsDebuggingRepository
 import com.l0rdd.pensieve.data.repositories.resume.FeedResumeRepository
 import com.l0rdd.pensieve.data.repositories.resume.HttpArtworkRepository
 import com.l0rdd.pensieve.data.repositories.scenes.JmgoSceneRepository
@@ -63,5 +67,7 @@ fun injectAppScope(context: Context, scope: CoroutineScope = CoroutineScope(Supe
         projector = HubProjectorRepository(http, BuildConfig.HUB_URL, PROJECTOR, app.packageName),
         sources = TvInputSourceRepository(AndroidTvInputsDataSource(app, packages)),
         wakefulness = ScreenEventsWakefulnessRepository(AndroidScreenEventsDataSource(app)),
+        orders = HubOrderRepository(http, BuildConfig.HUB_URL, PROJECTOR, OrderMapper()),
+        debugging = SettingsDebuggingRepository(AndroidGlobalSettingsDataSource(app)),
     )
 }

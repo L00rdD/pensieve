@@ -4,6 +4,7 @@ import com.l0rdd.pensieve.domain.entities.apps.AppId
 import com.l0rdd.pensieve.domain.entities.projector.Heartbeat
 import com.l0rdd.pensieve.domain.entities.projector.Wakefulness
 import com.l0rdd.pensieve.domain.usecases.NoParam
+import com.l0rdd.pensieve.domain.usecases.projector.KeepDebuggingOn
 import com.l0rdd.pensieve.domain.usecases.projector.ObserveWakefulness
 import com.l0rdd.pensieve.domain.usecases.projector.SendHeartbeat
 import kotlinx.coroutines.CoroutineScope
@@ -17,11 +18,14 @@ import kotlinx.coroutines.launch
  * in order: the last word the hub hears is the latest, the one that matters as the projector
  * falls asleep and its network goes with it. A beat the hub does not take is forgotten: the next
  * one says it all again.
+ * Each beat first makes sure network debugging is on, the hub's way in over adb: a restart of the
+ * projector turns it off, and the hub would be left blind to act.
  */
 class Heartbeats(
     private val scope: CoroutineScope,
     private val observeWakefulness: ObserveWakefulness,
     private val sendHeartbeat: SendHeartbeat,
+    private val keepDebuggingOn: KeepDebuggingOn,
     private val everyMs: Long = EVERY_MS,
     private val notApps: Set<String> = NOT_APPS,
 ) {
@@ -30,7 +34,12 @@ class Heartbeats(
     private val requests = Channel<Unit>(Channel.CONFLATED)
 
     fun start() {
-        scope.launch { for (request in requests) runCatching { sendHeartbeat(Heartbeat(wakefulness, inFront)) } }
+        scope.launch {
+            for (request in requests) {
+                runCatching { keepDebuggingOn(NoParam) }
+                runCatching { sendHeartbeat(Heartbeat(wakefulness, inFront)) }
+            }
+        }
         scope.launch { observeWakefulness(NoParam).collect { wakefulness = it; requests.trySend(Unit) } }
         scope.launch { while (true) { delay(everyMs); requests.trySend(Unit) } }
     }
