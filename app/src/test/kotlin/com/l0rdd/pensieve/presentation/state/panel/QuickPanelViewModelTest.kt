@@ -7,6 +7,7 @@ import com.l0rdd.pensieve.domain.entities.house.Outlet
 import com.l0rdd.pensieve.domain.entities.house.OutletId
 import com.l0rdd.pensieve.domain.entities.house.Screen
 import com.l0rdd.pensieve.domain.entities.look.Look
+import com.l0rdd.pensieve.domain.entities.projector.Heartbeat
 import com.l0rdd.pensieve.domain.entities.scenes.Scene
 import com.l0rdd.pensieve.domain.entities.sources.Source
 import com.l0rdd.pensieve.domain.entities.system.SystemScreen
@@ -131,5 +132,6 @@ class QuickPanelViewModelTest {
     private class FakeProjector : ProjectorRepository {
         val closed = mutableListOf<List<AppId>>()
         override suspend fun close(apps: List<AppId>) { closed += apps }
+        override suspend fun beat(heartbeat: Heartbeat) = Unit
     }
 }

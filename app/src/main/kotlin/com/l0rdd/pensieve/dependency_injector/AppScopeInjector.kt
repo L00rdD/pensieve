@@ -2,6 +2,7 @@ package com.l0rdd.pensieve.dependency_injector
 
 import android.content.Context
 import com.l0rdd.pensieve.BuildConfig
+import com.l0rdd.pensieve.data.datasources.AndroidScreenEventsDataSource
 import com.l0rdd.pensieve.data.datasources.AndroidSystemSettingsDataSource
 import com.l0rdd.pensieve.data.datasources.AndroidTvInputsDataSource
 import com.l0rdd.pensieve.data.datasources.BinderJmgoMiddlewareDataSource
@@ -17,6 +18,7 @@ import com.l0rdd.pensieve.data.repositories.apps.PreferencesShelfRepository
 import com.l0rdd.pensieve.data.repositories.house.HubHouseRepository
 import com.l0rdd.pensieve.data.repositories.look.PreferencesLookRepository
 import com.l0rdd.pensieve.data.repositories.projector.HubProjectorRepository
+import com.l0rdd.pensieve.data.repositories.projector.ScreenEventsWakefulnessRepository
 import com.l0rdd.pensieve.data.repositories.resume.FeedResumeRepository
 import com.l0rdd.pensieve.data.repositories.resume.HttpArtworkRepository
 import com.l0rdd.pensieve.data.repositories.scenes.JmgoSceneRepository
@@ -58,7 +60,8 @@ fun injectAppScope(context: Context, scope: CoroutineScope = CoroutineScope(Supe
         clock = SystemClockRepository(),
         system = AndroidSystemRepository(packages, QUICK_PANEL, app.packageName),
         scenes = JmgoSceneRepository(AndroidSystemSettingsDataSource(app), BinderJmgoMiddlewareDataSource(app)),
-        projector = HubProjectorRepository(http, BuildConfig.HUB_URL, PROJECTOR),
+        projector = HubProjectorRepository(http, BuildConfig.HUB_URL, PROJECTOR, app.packageName),
         sources = TvInputSourceRepository(AndroidTvInputsDataSource(app, packages)),
+        wakefulness = ScreenEventsWakefulnessRepository(AndroidScreenEventsDataSource(app)),
     )
 }
