@@ -3,8 +3,10 @@ package com.l0rdd.pensieve.presentation.state.heartbeat
 import com.l0rdd.pensieve.domain.entities.apps.AppId
 import com.l0rdd.pensieve.domain.entities.projector.Heartbeat
 import com.l0rdd.pensieve.domain.entities.projector.Wakefulness
+import com.l0rdd.pensieve.domain.repositories.DebuggingRepository
 import com.l0rdd.pensieve.domain.repositories.ProjectorRepository
 import com.l0rdd.pensieve.domain.repositories.WakefulnessRepository
+import com.l0rdd.pensieve.domain.usecases.projector.KeepDebuggingOn
 import com.l0rdd.pensieve.domain.usecases.projector.ObserveWakefulness
 import com.l0rdd.pensieve.domain.usecases.projector.SendHeartbeat
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -25,6 +27,11 @@ class HeartbeatsTest {
         override fun observe(): Flow<Wakefulness> = state
     }
 
+    private class FakeDebugging : DebuggingRepository {
+        var asked = 0
+        override suspend fun keepOn(): Boolean { asked++; if (asked == 1) error("no permission"); return true }
+    }
+
     private class FakeProjector : ProjectorRepository {
         val beats = mutableListOf<Heartbeat>()
         var failing = false
@@ -36,10 +43,12 @@ class HeartbeatsTest {
     fun `beats at the start, at each change, and every ten seconds meanwhile`() = runTest {
         val wakefulness = FakeWakefulness()
         val projector = FakeProjector()
-        val heartbeats = Heartbeats(backgroundScope, ObserveWakefulness(wakefulness), SendHeartbeat(projector), everyMs = 10_000)
+        val debugging = FakeDebugging()
+        val heartbeats = Heartbeats(backgroundScope, ObserveWakefulness(wakefulness), SendHeartbeat(projector), KeepDebuggingOn(debugging), everyMs = 10_000)
         heartbeats.start()
         runCurrent()
-        assertEquals(listOf(Heartbeat(Wakefulness.AWAKE, null)), projector.beats)
+        assertEquals(listOf(Heartbeat(Wakefulness.AWAKE, null)), projector.beats)  // debugging refused: the beat goes all the same
+        assertEquals(1, debugging.asked)
 
         heartbeats.windowOf("com.android.systemui")
         heartbeats.windowOf(null)
@@ -63,13 +72,14 @@ class HeartbeatsTest {
         runCurrent()
         assertEquals(4, projector.beats.size)
         assertEquals(Heartbeat(Wakefulness.DREAMING, netflix), projector.beats.last())
+        assertEquals(4, debugging.asked)  // once per beat
     }
 
     @Test
     fun `a beat the hub does not take is forgotten, the next one says it all`() = runTest {
         val wakefulness = FakeWakefulness()
         val projector = FakeProjector().apply { failing = true }
-        val heartbeats = Heartbeats(backgroundScope, ObserveWakefulness(wakefulness), SendHeartbeat(projector), everyMs = 10_000)
+        val heartbeats = Heartbeats(backgroundScope, ObserveWakefulness(wakefulness), SendHeartbeat(projector), KeepDebuggingOn(FakeDebugging()), everyMs = 10_000)
         heartbeats.start()
         heartbeats.windowOf("com.netflix.ninja")
         runCurrent()
