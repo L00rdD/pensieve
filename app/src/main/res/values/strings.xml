@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">Pensieve</string>
     <string name="settings_key_service">Pensieve · touche Paramètres</string>
-    <string name="settings_key_service_description">Ouvre les réglages rapides avec la touche ⚙ de la télécommande, dans toutes les applis. Ne lit rien d\'autre que cette touche.</string>
+    <string name="settings_key_service_description">Ouvre les réglages rapides avec la touche ⚙ de la télécommande, dans toutes les applis, et dit au hub de la maison que le projecteur est allumé et quelle appli est devant. Ne lit ni l\'écran ni les autres touches.</string>
 
     <!-- shared -->
     <string name="settings">Paramètres</string>

@@ -16,6 +16,8 @@ import com.l0rdd.pensieve.domain.usecases.house.ToggleScreen
 import com.l0rdd.pensieve.domain.usecases.house.CommandScreen
 import com.l0rdd.pensieve.domain.usecases.look.ChangeLook
 import com.l0rdd.pensieve.domain.usecases.look.ObserveLook
+import com.l0rdd.pensieve.domain.usecases.projector.ObserveWakefulness
+import com.l0rdd.pensieve.domain.usecases.projector.SendHeartbeat
 import com.l0rdd.pensieve.domain.usecases.resume.LoadArtwork
 import com.l0rdd.pensieve.domain.usecases.resume.ObserveResume
 import com.l0rdd.pensieve.domain.usecases.resume.RestartPlayback
@@ -25,12 +27,14 @@ import com.l0rdd.pensieve.domain.usecases.time.ObserveTime
 import com.l0rdd.pensieve.presentation.state.home.HomeEvent
 import com.l0rdd.pensieve.presentation.state.home.HomeUseCases
 import com.l0rdd.pensieve.presentation.state.home.HomeViewModel
+import com.l0rdd.pensieve.presentation.state.heartbeat.Heartbeats
 import com.l0rdd.pensieve.presentation.state.panel.QuickPanelViewModel
 import com.l0rdd.pensieve.presentation.strategies.HomeViewStrategyFactory
 import com.l0rdd.pensieve.presentation.strategies.HomeViewTools
 import com.l0rdd.pensieve.presentation.views.common.Bitmaps
 import com.l0rdd.pensieve.presentation.views.common.Fonts
 import com.l0rdd.pensieve.presentation.views.common.FrameClock
+import kotlinx.coroutines.CoroutineScope
 
 /** Builds the home screen's view model and its use cases on the app scope. */
 fun injectHome(scope: AppScope): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
@@ -65,6 +69,10 @@ fun injectHomeViews(context: Context, clock: FrameClock, dispatch: (HomeEvent) -
 
 /** Builds what the ⚙ key needs: opening the quick panel. */
 fun injectSettingsKey(scope: AppScope): OpenSystemScreen = OpenSystemScreen(scope.system)
+
+/** Builds the heartbeat the service keeps for the hub, on the service's [coroutineScope]. */
+fun injectHeartbeats(scope: AppScope, coroutineScope: CoroutineScope): Heartbeats =
+    Heartbeats(coroutineScope, ObserveWakefulness(scope.wakefulness), SendHeartbeat(scope.projector))
 
 /** Builds the quick panel's view model on the app scope. */
 fun injectQuickPanel(scope: AppScope): ViewModelProvider.Factory = object : ViewModelProvider.Factory {

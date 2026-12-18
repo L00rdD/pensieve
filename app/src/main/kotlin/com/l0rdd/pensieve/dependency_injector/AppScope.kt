@@ -11,6 +11,7 @@ import com.l0rdd.pensieve.domain.repositories.SceneRepository
 import com.l0rdd.pensieve.domain.repositories.ShelfRepository
 import com.l0rdd.pensieve.domain.repositories.SourceRepository
 import com.l0rdd.pensieve.domain.repositories.SystemRepository
+import com.l0rdd.pensieve.domain.repositories.WakefulnessRepository
 
 /** The repositories that live as long as the app. */
 class AppScope(
@@ -25,4 +26,5 @@ class AppScope(
     val scenes: SceneRepository,
     val projector: ProjectorRepository,
     val sources: SourceRepository,
+    val wakefulness: WakefulnessRepository,
 )
