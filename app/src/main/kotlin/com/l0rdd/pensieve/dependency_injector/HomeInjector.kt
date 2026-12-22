@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.l0rdd.pensieve.domain.usecases.apps.CloseAppsBehind
 import com.l0rdd.pensieve.domain.usecases.apps.HideApp
 import com.l0rdd.pensieve.domain.usecases.apps.LaunchApp
 import com.l0rdd.pensieve.domain.usecases.apps.MarkAppSeen
@@ -36,6 +37,7 @@ import com.l0rdd.pensieve.presentation.state.home.HomeEvent
 import com.l0rdd.pensieve.presentation.state.home.HomeUseCases
 import com.l0rdd.pensieve.presentation.state.home.HomeViewModel
 import com.l0rdd.pensieve.presentation.state.heartbeat.Heartbeats
+import com.l0rdd.pensieve.presentation.state.memory.Housekeeping
 import com.l0rdd.pensieve.presentation.state.heartbeat.Orders
 import com.l0rdd.pensieve.presentation.state.panel.QuickPanelViewModel
 import com.l0rdd.pensieve.presentation.strategies.HomeViewStrategyFactory
@@ -82,6 +84,13 @@ fun injectSettingsKey(scope: AppScope): OpenSystemScreen = OpenSystemScreen(scop
 /** Builds the heartbeat the service keeps for the hub, on the service's [coroutineScope]. */
 fun injectHeartbeats(scope: AppScope, coroutineScope: CoroutineScope): Heartbeats =
     Heartbeats(coroutineScope, ObserveWakefulness(scope.wakefulness), SendHeartbeat(scope.projector), KeepDebuggingOn(scope.debugging))
+
+/** The packages never closed to free memory: the maker's (the light, the lens, the remote), the chip's, Android's. */
+private val KEPT = listOf("com.jmgo.", "com.mediatek.", "com.android.")
+
+/** Builds the keeper of the memory, on the service's [coroutineScope]; [homePackage] is this home screen. */
+fun injectHousekeeping(scope: AppScope, coroutineScope: CoroutineScope, homePackage: String): Housekeeping =
+    Housekeeping(coroutineScope, ObserveWakefulness(scope.wakefulness), CloseAppsBehind(scope.apps, scope.processes, KEPT), homePackage)
 
 /** Builds the taker of the hub's orders, on the service's [coroutineScope]: the remote is played through [service]. */
 fun injectOrders(scope: AppScope, coroutineScope: CoroutineScope, service: AccessibilityService): Orders {

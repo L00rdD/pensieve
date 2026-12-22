@@ -7,6 +7,7 @@ import com.l0rdd.pensieve.domain.repositories.DebuggingRepository
 import com.l0rdd.pensieve.domain.repositories.HouseRepository
 import com.l0rdd.pensieve.domain.repositories.LookRepository
 import com.l0rdd.pensieve.domain.repositories.OrderRepository
+import com.l0rdd.pensieve.domain.repositories.ProcessRepository
 import com.l0rdd.pensieve.domain.repositories.ProjectorRepository
 import com.l0rdd.pensieve.domain.repositories.ResumeRepository
 import com.l0rdd.pensieve.domain.repositories.SceneRepository
@@ -31,4 +32,5 @@ class AppScope(
     val wakefulness: WakefulnessRepository,
     val orders: OrderRepository,
     val debugging: DebuggingRepository,
+    val processes: ProcessRepository,
 )
