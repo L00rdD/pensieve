@@ -29,6 +29,7 @@ kotlin {
 dependencies {
     implementation(project(":domain"))
     implementation(libs.coroutines.android)
+    implementation(libs.dadb)  // an adb client, for the shell on the projector itself
     testImplementation(libs.junit)
     testImplementation(libs.coroutines.test)
     testImplementation(libs.json)
